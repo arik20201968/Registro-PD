@@ -34,11 +34,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Configurar barra de progreso
 function setupProgressBar() {
-    const formSections = document.querySelectorAll('.section');
     const inputs = document.querySelectorAll('.section input, .section textarea, .section select');
     const progressBar = document.getElementById('progressBar');
 
     function updateProgress() {
+        if (!progressBar) {
+            console.warn('Elemento progressBar no encontrado');
+            return;
+        }
+
         let filledCount = 0;
         inputs.forEach(input => {
             if (input.type === 'date' && input.value) {
@@ -48,7 +52,7 @@ function setupProgressBar() {
             }
         });
 
-        const progress = (filledCount / inputs.length) * 100;
+        const progress = inputs.length > 0 ? (filledCount / inputs.length) * 100 : 0;
         progressBar.style.width = `${progress}%`;
     }
 
@@ -90,6 +94,11 @@ function loadNames() {
     const psychologistInput = document.getElementById('psychologistNameInput');
     const locationInput = document.getElementById('locationInput');
 
+    if (!patientInput || !psychologistInput || !locationInput) {
+        console.warn('Algunos elementos de entrada de nombres no se encontraron');
+        return;
+    }
+
     // Cargar valores desde localStorage
     patientInput.value = localStorage.getItem('patientName') || '';
     psychologistInput.value = localStorage.getItem('psychologistName') || '';
@@ -122,12 +131,17 @@ function saveEntry() {
         action_plan: document.getElementById('action_plan').value
     };
 
-    const savedEntries = JSON.parse(localStorage.getItem('thoughtRecords')) || [];
-    savedEntries.push(entry);
+    try {
+        const savedEntries = JSON.parse(localStorage.getItem('thoughtRecords')) || [];
+        savedEntries.push(entry);
 
-    localStorage.setItem('thoughtRecords', JSON.stringify(savedEntries));
-
-    showToast('Registro guardado correctamente', 'success');
+        localStorage.setItem('thoughtRecords', JSON.stringify(savedEntries));
+        showToast('Registro guardado correctamente', 'success');
+    } catch (error) {
+        console.error('Error al guardar registro:', error);
+        showToast('Error al guardar el registro', 'error');
+        return;
+    }
 
     // Limpiar solo los campos de las secciones
     document.querySelectorAll('.section input, .section textarea, .section select').forEach(el => {
@@ -147,8 +161,13 @@ function saveEntry() {
 
 // Cargar registros
 function loadEntries() {
-    const savedEntries = JSON.parse(localStorage.getItem('thoughtRecords')) || [];
-    entries = savedEntries.sort((a, b) => new Date(b.date) - new Date(a.date));
+    try {
+        const savedEntries = JSON.parse(localStorage.getItem('thoughtRecords')) || [];
+        entries = savedEntries.sort((a, b) => new Date(b.date) - new Date(a.date));
+    } catch (error) {
+        console.error('Error al cargar registros desde localStorage:', error);
+        entries = [];
+    }
     renderEntries();
     renderPagination();
 }
@@ -166,6 +185,11 @@ function formatEntryDate(dateString) {
 // Mostrar registros con botones de acción
 function renderEntries() {
     const entriesContainer = document.getElementById('entries');
+    if (!entriesContainer) {
+        console.warn('Contenedor de entradas no encontrado');
+        return;
+    }
+
     entriesContainer.innerHTML = '';
 
     if (entries.length === 0) {
@@ -207,7 +231,7 @@ function renderEntries() {
                 <div class="entry-section">
                     <h4>Pensamientos automáticos:</h4>
                     <p>${entry.automatic_thoughts || 'No especificado'}</p>
-                    ${entry.cognitive_distortion ? `<p><strong>Distorsión:</strong> ${getCognitiveDistortionName(entry.cognitive_distortion)}</p>` : ''}
+                    ${entry.cognitive_distortion ? `<p><strong>Distorsión:</strong><br><em>${getCognitiveDistortionName(entry.cognitive_distortion)}</em></p>` : ''}
                 </div>
                 <div class="entry-section">
                     <h4>Emoción:</h4>
@@ -226,19 +250,24 @@ function renderEntries() {
 
 function getCognitiveDistortionName(value) {
     const distortions = {
-        'generalizacion': 'Generalización excesiva',
-        'filtro_mental': 'Filtro mental (visión de túnel)',
-        'polarizacion': 'Pensamiento polarizado (blanco o negro)',
-        'deberias': 'Pensamiento "debería"',
-        'personalizacion': 'Personalización',
-        'catastrofismo': 'Catastrofismo',
-        'razonamiento_emocional': 'Razonamiento emocional',
-        'etiquetado': 'Etiquetado',
-        'culpabilidad': 'Culpabilidad',
-        'falacia_justicia': 'Falacia de justicia',
-        'falacia_cambio': 'Falacia de cambio',
-        'siempre_tener_razon': 'Siempre tener la razón',
-        'falacia_recompensa': 'Falacia de recompensa divina'
+        'pensamiento_polarizado': 'Pensamiento Polarizado (Interpretar situaciones en extremos absolutos, sin puntos intermedios)',
+        'sobregeneralizacion': 'Sobregeneralización (Extraer conclusiones generales a partir de un solo evento negativo)',
+        'filtro_mental': 'Filtro Mental (Enfocarse solo en lo negativo de una situación, ignorando lo positivo)',
+        'descalificar_positivo': 'Descalificar lo Positivo (Rechazar experiencias positivas considerándolas irrelevantes o no merecidas)',
+        'inferencia_arbitraria': 'Inferencia Arbitraria (Llegar a conclusiones negativas sin evidencia que las respalde)',
+        'lectura_pensamiento': 'Lectura de Pensamiento (Asumir que sabemos lo que otros piensan, usualmente en sentido negativo)',
+        'adivinacion_futuro': 'Adivinación del Futuro (Predecir que las cosas saldrán mal sin tener pruebas)',
+        'magnificacion_minimizacion': 'Magnificación y Minimización (Exagerar los negativos y minimizar los positivos de una situación)',
+        'catastrofismo': 'Catastrofismo (Anticipar el peor resultado posible, sin considerar alternativas)',
+        'personalizacion': 'Personalización (Asumir responsabilidad por eventos externos sin justificación)',
+        'culpabilidad': 'Culpabilidad (Culparse a uno mismo o a otros por eventos fuera de control)',
+        'razonamiento_emocional': 'Razonamiento Emocional (Creer que lo que sentimos refleja la realidad objetiva)',
+        'deberias': 'Los \'Deberías\' (Imponer reglas rígidas sobre cómo uno mismo u otros deben actuar)',
+        'etiquetado': 'Etiquetado (Asignar etiquetas globales y negativas basándose en un comportamiento)',
+        'falacia_control': 'Falacia de Control (Creer que se tiene control total sobre todo o que no se tiene ninguno)',
+        'falacia_justicia': 'Falacia de Justicia (Valorar como injusto todo aquello que no coincide con nuestros deseos o expectativas)',
+        'falacia_cambio': 'Falacia de Cambio (Creer que el bienestar de uno mismo depende exclusivamente de que otras personas cambien su comportamiento)',
+        'tener_siempre_razon': 'Tener Siempre la Razón (Creer que es inaceptable estar equivocado y que la propia opinión debe prevalecer por encima de todo)'
     };
     return distortions[value] || value;
 }
@@ -246,6 +275,11 @@ function getCognitiveDistortionName(value) {
 // Paginación
 function renderPagination() {
     const paginationContainer = document.getElementById('pagination');
+    if (!paginationContainer) {
+        console.warn('Contenedor de paginación no encontrado');
+        return;
+    }
+
     paginationContainer.innerHTML = '';
 
     if (entries.length === 0) return;
@@ -299,13 +333,18 @@ function confirmDeleteEntry(entryId) {
 }
 
 function deleteEntry(entryId) {
-    const savedEntries = JSON.parse(localStorage.getItem('thoughtRecords')) || [];
-    const updatedEntries = savedEntries.filter(entry => entry.id !== entryId);
+    try {
+        const savedEntries = JSON.parse(localStorage.getItem('thoughtRecords')) || [];
+        const updatedEntries = savedEntries.filter(entry => entry.id !== entryId);
 
-    localStorage.setItem('thoughtRecords', JSON.stringify(updatedEntries));
-
-    showToast('Registro eliminado correctamente', 'success');
-    loadEntries();
+        localStorage.setItem('thoughtRecords', JSON.stringify(updatedEntries));
+        showToast('Registro eliminado correctamente', 'success');
+        loadEntries();
+    } catch (error) {
+        console.error('Error al eliminar registro:', error);
+        showToast('Error al eliminar el registro', 'error');
+        return;
+    }
 
     // Ajustar página actual si es necesario
     const totalPages = Math.ceil(updatedEntries.length / entriesPerPage);
@@ -505,6 +544,8 @@ function showModal(modalId) {
     const modal = document.getElementById(modalId);
     if (modal) {
         modal.classList.add('show');
+    } else {
+        console.warn(`Modal con ID '${modalId}' no encontrado`);
     }
 }
 
@@ -519,7 +560,7 @@ function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
     toast.textContent = message;
     toast.className = `toast ${type} show`;
-    
+
     setTimeout(() => {
         toast.classList.remove('show');
     }, 3000);
@@ -541,15 +582,98 @@ function clearData() {
 }
 
 // Cerrar modales al hacer clic fuera de ellos
-document.addEventListener('click', function(event) {
+document.addEventListener('click', function (event) {
     if (event.target.classList.contains('modal')) {
         closeModal();
     }
 });
 
 // Cerrar modales con la tecla Escape
-document.addEventListener('keydown', function(event) {
+document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
         closeModal();
     }
+});/
+    / Optimizaciones móviles
+function initMobileOptimizations() {
+    // Prevenir zoom al hacer focus en inputs en iOS
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+        const inputs = document.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function () {
+                this.style.fontSize = '16px';
+            });
+        });
+    }
+
+    // Mejorar experiencia táctil
+    const buttons = document.querySelectorAll('button');
+    buttons.forEach(button => {
+        button.addEventListener('touchstart', function () {
+            this.style.transform = 'scale(0.98)';
+        });
+
+        button.addEventListener('touchend', function () {
+            this.style.transform = 'scale(1)';
+        });
+    });
+
+    // Optimizar modales para móviles
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        modal.addEventListener('touchmove', function (e) {
+            // Prevenir scroll del body cuando el modal está abierto
+            if (this.classList.contains('show')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    });
+
+    // Mejorar experiencia de scroll en dispositivos táctiles
+    if ('ontouchstart' in window) {
+        document.body.style.webkitOverflowScrolling = 'touch';
+    }
+}
+
+// Función para detectar si es dispositivo móvil
+function isMobileDevice() {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+        window.innerWidth <= 768;
+}
+
+// Ajustar interfaz según el dispositivo
+function adjustForDevice() {
+    if (isMobileDevice()) {
+        // Agregar clase para estilos específicos móviles
+        document.body.classList.add('mobile-device');
+
+        // Ajustar altura de textareas en móviles
+        const textareas = document.querySelectorAll('textarea');
+        textareas.forEach(textarea => {
+            textarea.style.minHeight = '80px';
+        });
+
+        // Mejorar experiencia de los sliders en móviles
+        const sliders = document.querySelectorAll('input[type="range"]');
+        sliders.forEach(slider => {
+            slider.addEventListener('touchstart', function () {
+                this.style.height = '30px';
+            });
+
+            slider.addEventListener('touchend', function () {
+                this.style.height = '';
+            });
+        });
+    }
+}
+
+// Inicializar optimizaciones móviles cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', function () {
+    initMobileOptimizations();
+    adjustForDevice();
+});
+
+// Reajustar cuando cambie la orientación
+window.addEventListener('orientationchange', function () {
+    setTimeout(adjustForDevice, 100);
 });

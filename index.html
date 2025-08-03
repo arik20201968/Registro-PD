@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +10,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
     <div class="progress-container">
         <div class="progress-bar" id="progressBar"></div>
@@ -17,7 +19,7 @@
     <div class="header">
         <div class="header-info">
             <h1>Registro de Pensamientos Disfuncionales</h1>
-            
+
             <div class="client-info">
                 <div class="info-field">
                     <label for="patientNameInput">Nombre del consultante:</label>
@@ -40,44 +42,69 @@
 
     <div class="section">
         <h2>1. Situación</h2>
-        
+
         <label for="entryDate">Fecha:</label>
         <input type="date" id="entryDate">
-        
+
         <label>¿Dónde estaba?</label>
         <input type="text" id="where" placeholder="Ej: En casa, en el trabajo...">
-        
+
         <label>¿Qué estaba haciendo?</label>
         <input type="text" id="doing" placeholder="Ej: Discutiendo con mi pareja, trabajando en un proyecto...">
-        
+
         <label>¿Qué pasó? (Hechos objetivos)</label>
-        <textarea id="what_happened" rows="3" placeholder="Describa los hechos concretos sin interpretaciones"></textarea>
+        <textarea id="what_happened" rows="3"
+            placeholder="Describa los hechos concretos sin interpretaciones"></textarea>
     </div>
-    
+
     <div class="section">
         <h2>2. Pensamiento(s) Automático(s)</h2>
         <label>¿Qué pasó exactamente por mi mente? (Escribe las palabras literales)</label>
-        <textarea id="automatic_thoughts" rows="4" placeholder="Escriba los pensamientos exactos que tuvo, como si los escuchara de nuevo"></textarea>
-        
+        <textarea id="automatic_thoughts" rows="4"
+            placeholder="Escriba los pensamientos exactos que tuvo, como si los escuchara de nuevo"></textarea>
+
         <label>Distorsión cognitiva (si la identifica)</label>
         <select id="cognitive_distortion">
             <option value="">Seleccione una distorsión cognitiva...</option>
-            <option value="generalizacion">Generalización excesiva</option>
-            <option value="filtro_mental">Filtro mental (visión de túnel)</option>
-            <option value="polarizacion">Pensamiento polarizado (blanco o negro)</option>
-            <option value="deberias">Pensamiento "debería"</option>
-            <option value="personalizacion">Personalización</option>
-            <option value="catastrofismo">Catastrofismo</option>
-            <option value="razonamiento_emocional">Razonamiento emocional</option>
-            <option value="etiquetado">Etiquetado</option>
-            <option value="culpabilidad">Culpabilidad</option>
-            <option value="falacia_justicia">Falacia de justicia</option>
-            <option value="falacia_cambio">Falacia de cambio</option>
-            <option value="siempre_tener_razon">Siempre tener la razón</option>
-            <option value="falacia_recompensa">Falacia de recompensa divina</option>
+            <option value="pensamiento_polarizado">Pensamiento Polarizado (Interpretar situaciones en extremos
+                absolutos, sin puntos intermedios)</option>
+            <option value="sobregeneralizacion">Sobregeneralización (Extraer conclusiones generales a partir de un solo
+                evento negativo)</option>
+            <option value="filtro_mental">Filtro Mental (Enfocarse solo en lo negativo de una situación, ignorando lo
+                positivo)</option>
+            <option value="descalificar_positivo">Descalificar lo Positivo (Rechazar experiencias positivas
+                considerándolas irrelevantes o no merecidas)</option>
+            <option value="inferencia_arbitraria">Inferencia Arbitraria (Llegar a conclusiones negativas sin evidencia
+                que las respalde)</option>
+            <option value="lectura_pensamiento">Lectura de Pensamiento (Asumir que sabemos lo que otros piensan,
+                usualmente en sentido negativo)</option>
+            <option value="adivinacion_futuro">Adivinación del Futuro (Predecir que las cosas saldrán mal sin tener
+                pruebas)</option>
+            <option value="magnificacion_minimizacion">Magnificación y Minimización (Exagerar los negativos y minimizar
+                los positivos de una situación)</option>
+            <option value="catastrofismo">Catastrofismo (Anticipar el peor resultado posible, sin considerar
+                alternativas)</option>
+            <option value="personalizacion">Personalización (Asumir responsabilidad por eventos externos sin
+                justificación)</option>
+            <option value="culpabilidad">Culpabilidad (Culparse a uno mismo o a otros por eventos fuera de control)
+            </option>
+            <option value="razonamiento_emocional">Razonamiento Emocional (Creer que lo que sentimos refleja la realidad
+                objetiva)</option>
+            <option value="deberias">Los 'Deberías' (Imponer reglas rígidas sobre cómo uno mismo u otros deben actuar)
+            </option>
+            <option value="etiquetado">Etiquetado (Asignar etiquetas globales y negativas basándose en un
+                comportamiento)</option>
+            <option value="falacia_control">Falacia de Control (Creer que se tiene control total sobre todo o que no se
+                tiene ninguno)</option>
+            <option value="falacia_justicia">Falacia de Justicia (Valorar como injusto todo aquello que no coincide con
+                nuestros deseos o expectativas)</option>
+            <option value="falacia_cambio">Falacia de Cambio (Creer que el bienestar de uno mismo depende exclusivamente
+                de que otras personas cambien su comportamiento)</option>
+            <option value="tener_siempre_razon">Tener Siempre la Razón (Creer que es inaceptable estar equivocado y que
+                la propia opinión debe prevalecer por encima de todo)</option>
         </select>
     </div>
-    
+
     <div class="section">
         <h2>3. Emoción(es)</h2>
         <label>¿Qué sentí? (Selecciona la emoción principal)</label>
@@ -95,7 +122,7 @@
             <option value="inseguridad">Inseguridad</option>
             <option value="otra">Otra</option>
         </select>
-        
+
         <label>Intensidad (0-100)</label>
         <div style="display: flex; align-items: center; gap: 10px;">
             <input type="range" id="intensity" min="0" max="100" value="50" style="flex: 1;">
@@ -107,13 +134,14 @@
         <h2>4. Respuesta Racional</h2>
         <label>¿Qué evidencia tengo a favor de este pensamiento?</label>
         <textarea id="evidence_for" rows="3" placeholder="Hechos objetivos que apoyan el pensamiento"></textarea>
-        
+
         <label>¿Qué evidencia tengo en contra de este pensamiento?</label>
-        <textarea id="evidence_against" rows="3" placeholder="Hechos objetivos que contradicen el pensamiento"></textarea>
-        
+        <textarea id="evidence_against" rows="3"
+            placeholder="Hechos objetivos que contradicen el pensamiento"></textarea>
+
         <label>¿Qué le diría a un amigo en esta situación?</label>
         <textarea id="friend_advice" rows="3" placeholder="Piensa qué consejo darías a alguien que quieres"></textarea>
-        
+
         <label>Pensamiento alternativo más equilibrado</label>
         <textarea id="alternative_thought" rows="3" placeholder="Un pensamiento más realista y equilibrado"></textarea>
     </div>
@@ -137,15 +165,16 @@
             <option value="tranquilidad">Tranquilidad</option>
             <option value="otra">Otra</option>
         </select>
-        
+
         <label>Nueva intensidad (0-100)</label>
         <div style="display: flex; align-items: center; gap: 10px;">
             <input type="range" id="reevaluated_intensity" min="0" max="100" value="50" style="flex: 1;">
             <span id="reevaluatedIntensityValue">50</span>
         </div>
-        
+
         <label>¿Qué puedo hacer diferente la próxima vez?</label>
-        <textarea id="action_plan" rows="3" placeholder="Estrategias o acciones para manejar situaciones similares en el futuro"></textarea>
+        <textarea id="action_plan" rows="3"
+            placeholder="Estrategias o acciones para manejar situaciones similares en el futuro"></textarea>
     </div>
 
     <div class="button-group">
@@ -162,7 +191,7 @@
             <i class="fas fa-trash"></i> Borrar Datos
         </button>
     </div>
-    
+
     <div class="entries-container">
         <h2>Mis Registros Anteriores</h2>
         <div id="entries"></div>
@@ -190,7 +219,8 @@
                 <button class="modal-close" onclick="closeModal()">×</button>
             </div>
             <div class="modal-body">
-                <p id="confirmMessage">¿Estás seguro de que quieres borrar todos tus registros? Esta acción no se puede deshacer.</p>
+                <p id="confirmMessage">¿Estás seguro de que quieres borrar todos tus registros? Esta acción no se puede
+                    deshacer.</p>
                 <div class="button-group" style="margin-top: 20px;">
                     <button class="danger" onclick="clearData()">
                         <i class="fas fa-trash"></i> Confirmar
@@ -225,4 +255,5 @@
 
     <script src="script.js"></script>
 </body>
+
 </html>
