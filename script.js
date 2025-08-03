@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Configurar barra de progreso
 function setupProgressBar() {
-    const inputs = document.querySelectorAll('.section input, .section textarea, .section select');
+    const inputs = document.querySelectorAll('.section input:not([type="hidden"]), .section textarea, .section select, #cognitive_distortion');
     const progressBar = document.getElementById('progressBar');
 
     function updateProgress() {
@@ -147,6 +147,14 @@ function saveEntry() {
     document.querySelectorAll('.section input, .section textarea, .section select').forEach(el => {
         el.value = '';
     });
+
+    // Limpiar dropdown personalizado
+    const customSelectSelected = document.querySelector('#cognitive_distortion_custom .select-selected');
+    const customSelectOptions = document.querySelectorAll('#cognitive_distortion_custom .select-items div');
+    if (customSelectSelected) {
+        customSelectSelected.innerHTML = 'Seleccione una distorsión cognitiva...';
+        customSelectOptions.forEach(opt => opt.classList.remove('same-as-selected'));
+    }
 
     document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
 
@@ -593,8 +601,9 @@ document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
         closeModal();
     }
-});/
-    / Optimizaciones móviles
+});
+
+// Optimizaciones móviles
 function initMobileOptimizations() {
     // Prevenir zoom al hacer focus en inputs en iOS
     if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
@@ -671,9 +680,82 @@ function adjustForDevice() {
 document.addEventListener('DOMContentLoaded', function () {
     initMobileOptimizations();
     adjustForDevice();
+    initCustomSelect();
 });
 
 // Reajustar cuando cambie la orientación
 window.addEventListener('orientationchange', function () {
     setTimeout(adjustForDevice, 100);
 });
+
+// Funcionalidad para el dropdown personalizado de distorsiones cognitivas
+function initCustomSelect() {
+    const customSelect = document.getElementById('cognitive_distortion_custom');
+    if (!customSelect) {
+        console.warn('Custom select element not found');
+        return;
+    }
+
+    const selectSelected = customSelect.querySelector('.select-selected');
+    const selectItems = customSelect.querySelector('.select-items');
+    const hiddenInput = document.getElementById('cognitive_distortion');
+
+    if (!selectSelected || !selectItems || !hiddenInput) {
+        console.warn('Custom select components not found');
+        return;
+    }
+
+    // Toggle dropdown
+    selectSelected.addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeAllSelect(selectSelected);
+        selectItems.classList.toggle('select-hide');
+        selectSelected.classList.toggle('select-arrow-active');
+    });
+
+    // Handle option selection
+    const options = selectItems.querySelectorAll('div');
+    options.forEach(option => {
+        option.addEventListener('click', function (e) {
+            e.stopPropagation();
+
+            const value = this.getAttribute('data-value');
+            const text = this.innerHTML;
+
+            // Update selected display
+            selectSelected.innerHTML = text;
+
+            // Update hidden input
+            hiddenInput.value = value;
+
+            // Remove previous selection
+            options.forEach(opt => opt.classList.remove('same-as-selected'));
+
+            // Mark current selection
+            this.classList.add('same-as-selected');
+
+            // Close dropdown
+            selectItems.classList.add('select-hide');
+            selectSelected.classList.remove('select-arrow-active');
+
+            // Trigger change event for progress bar
+            hiddenInput.dispatchEvent(new Event('change'));
+        });
+    });
+}
+
+// Close all select boxes except the current one
+function closeAllSelect(elmnt) {
+    const selectItems = document.querySelectorAll('.select-items');
+    const selectSelected = document.querySelectorAll('.select-selected');
+
+    selectItems.forEach((item, index) => {
+        if (elmnt !== selectSelected[index]) {
+            item.classList.add('select-hide');
+            selectSelected[index].classList.remove('select-arrow-active');
+        }
+    });
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', closeAllSelect);

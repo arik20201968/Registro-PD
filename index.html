@@ -64,45 +64,51 @@
             placeholder="Escriba los pensamientos exactos que tuvo, como si los escuchara de nuevo"></textarea>
 
         <label>Distorsión cognitiva (si la identifica)</label>
-        <select id="cognitive_distortion">
-            <option value="">Seleccione una distorsión cognitiva...</option>
-            <option value="pensamiento_polarizado">Pensamiento Polarizado (Interpretar situaciones en extremos
-                absolutos, sin puntos intermedios)</option>
-            <option value="sobregeneralizacion">Sobregeneralización (Extraer conclusiones generales a partir de un solo
-                evento negativo)</option>
-            <option value="filtro_mental">Filtro Mental (Enfocarse solo en lo negativo de una situación, ignorando lo
-                positivo)</option>
-            <option value="descalificar_positivo">Descalificar lo Positivo (Rechazar experiencias positivas
-                considerándolas irrelevantes o no merecidas)</option>
-            <option value="inferencia_arbitraria">Inferencia Arbitraria (Llegar a conclusiones negativas sin evidencia
-                que las respalde)</option>
-            <option value="lectura_pensamiento">Lectura de Pensamiento (Asumir que sabemos lo que otros piensan,
-                usualmente en sentido negativo)</option>
-            <option value="adivinacion_futuro">Adivinación del Futuro (Predecir que las cosas saldrán mal sin tener
-                pruebas)</option>
-            <option value="magnificacion_minimizacion">Magnificación y Minimización (Exagerar los negativos y minimizar
-                los positivos de una situación)</option>
-            <option value="catastrofismo">Catastrofismo (Anticipar el peor resultado posible, sin considerar
-                alternativas)</option>
-            <option value="personalizacion">Personalización (Asumir responsabilidad por eventos externos sin
-                justificación)</option>
-            <option value="culpabilidad">Culpabilidad (Culparse a uno mismo o a otros por eventos fuera de control)
-            </option>
-            <option value="razonamiento_emocional">Razonamiento Emocional (Creer que lo que sentimos refleja la realidad
-                objetiva)</option>
-            <option value="deberias">Los 'Deberías' (Imponer reglas rígidas sobre cómo uno mismo u otros deben actuar)
-            </option>
-            <option value="etiquetado">Etiquetado (Asignar etiquetas globales y negativas basándose en un
-                comportamiento)</option>
-            <option value="falacia_control">Falacia de Control (Creer que se tiene control total sobre todo o que no se
-                tiene ninguno)</option>
-            <option value="falacia_justicia">Falacia de Justicia (Valorar como injusto todo aquello que no coincide con
-                nuestros deseos o expectativas)</option>
-            <option value="falacia_cambio">Falacia de Cambio (Creer que el bienestar de uno mismo depende exclusivamente
-                de que otras personas cambien su comportamiento)</option>
-            <option value="tener_siempre_razon">Tener Siempre la Razón (Creer que es inaceptable estar equivocado y que
-                la propia opinión debe prevalecer por encima de todo)</option>
-        </select>
+        <div class="custom-select-container">
+            <div class="custom-select" id="cognitive_distortion_custom">
+                <div class="select-selected">Seleccione una distorsión cognitiva...</div>
+                <div class="select-items select-hide">
+                    <div data-value="">Seleccione una distorsión cognitiva...</div>
+                    <div data-value="pensamiento_polarizado"><strong>Pensamiento Polarizado</strong> (Interpretar
+                        situaciones en extremos absolutos, sin puntos intermedios)</div>
+                    <div data-value="sobregeneralizacion"><strong>Sobregeneralización</strong> (Extraer conclusiones
+                        generales a partir de un solo evento negativo)</div>
+                    <div data-value="filtro_mental"><strong>Filtro Mental</strong> (Enfocarse solo en lo negativo de una
+                        situación, ignorando lo positivo)</div>
+                    <div data-value="descalificar_positivo"><strong>Descalificar lo Positivo</strong> (Rechazar
+                        experiencias positivas considerándolas irrelevantes o no merecidas)</div>
+                    <div data-value="inferencia_arbitraria"><strong>Inferencia Arbitraria</strong> (Llegar a
+                        conclusiones negativas sin evidencia que las respalde)</div>
+                    <div data-value="lectura_pensamiento"><strong>Lectura de Pensamiento</strong> (Asumir que sabemos lo
+                        que otros piensan, usualmente en sentido negativo)</div>
+                    <div data-value="adivinacion_futuro"><strong>Adivinación del Futuro</strong> (Predecir que las cosas
+                        saldrán mal sin tener pruebas)</div>
+                    <div data-value="magnificacion_minimizacion"><strong>Magnificación y Minimización</strong> (Exagerar
+                        los negativos y minimizar los positivos de una situación)</div>
+                    <div data-value="catastrofismo"><strong>Catastrofismo</strong> (Anticipar el peor resultado posible,
+                        sin considerar alternativas)</div>
+                    <div data-value="personalizacion"><strong>Personalización</strong> (Asumir responsabilidad por
+                        eventos externos sin justificación)</div>
+                    <div data-value="culpabilidad"><strong>Culpabilidad</strong> (Culparse a uno mismo o a otros por
+                        eventos fuera de control)</div>
+                    <div data-value="razonamiento_emocional"><strong>Razonamiento Emocional</strong> (Creer que lo que
+                        sentimos refleja la realidad objetiva)</div>
+                    <div data-value="deberias"><strong>Los 'Deberías'</strong> (Imponer reglas rígidas sobre cómo uno
+                        mismo u otros deben actuar)</div>
+                    <div data-value="etiquetado"><strong>Etiquetado</strong> (Asignar etiquetas globales y negativas
+                        basándose en un comportamiento)</div>
+                    <div data-value="falacia_control"><strong>Falacia de Control</strong> (Creer que se tiene control
+                        total sobre todo o que no se tiene ninguno)</div>
+                    <div data-value="falacia_justicia"><strong>Falacia de Justicia</strong> (Valorar como injusto todo
+                        aquello que no coincide con nuestros deseos o expectativas)</div>
+                    <div data-value="falacia_cambio"><strong>Falacia de Cambio</strong> (Creer que el bienestar de uno
+                        mismo depende exclusivamente de que otras personas cambien su comportamiento)</div>
+                    <div data-value="tener_siempre_razon"><strong>Tener Siempre la Razón</strong> (Creer que es
+                        inaceptable estar equivocado y que la propia opinión debe prevalecer por encima de todo)</div>
+                </div>
+            </div>
+            <input type="hidden" id="cognitive_distortion" name="cognitive_distortion" value="">
+        </div>
     </div>
 
     <div class="section">

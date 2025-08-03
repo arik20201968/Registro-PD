@@ -767,4 +767,117 @@ html {
         padding: 6px;
         margin-top: 3px;
     }
+}/*
+ Estilos para el dropdown personalizado de distorsiones cognitivas */
+.custom-select-container {
+    position: relative;
+    width: 100%;
+}
+
+.custom-select {
+    position: relative;
+    width: 100%;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.select-selected {
+    padding: 10px;
+    color: var(--text-color);
+    background-color: var(--card-bg);
+    border-radius: 4px;
+    position: relative;
+    font-size: 16px;
+}
+
+.select-selected:after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    width: 0;
+    height: 0;
+    border: 6px solid transparent;
+    border-color: var(--text-color) transparent transparent transparent;
+    transform: translateY(-50%);
+}
+
+.select-selected.select-arrow-active:after {
+    border-color: transparent transparent var(--text-color) transparent;
+    top: 30%;
+}
+
+.select-items {
+    position: absolute;
+    background-color: var(--card-bg);
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 99;
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    max-height: 300px;
+    overflow-y: auto;
+    box-shadow: 0 4px 8px var(--shadow-color);
+}
+
+.select-hide {
+    display: none;
+}
+
+.select-items div {
+    color: var(--text-color);
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    line-height: 1.4;
+    transition: background-color 0.2s;
+}
+
+.select-items div:last-child {
+    border-bottom: none;
+}
+
+.select-items div:hover {
+    background-color: rgba(76, 175, 80, 0.1);
+}
+
+.select-items div strong {
+    color: var(--primary-color);
+    font-weight: bold;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.same-as-selected {
+    background-color: rgba(76, 175, 80, 0.2);
+}
+
+/* Estilos para móviles */
+@media (max-width: 768px) {
+    .select-items {
+        max-height: 250px;
+    }
+    
+    .select-items div {
+        padding: 14px 12px;
+        font-size: 14px;
+    }
+    
+    .select-selected {
+        padding: 12px;
+        font-size: 16px;
+    }
+}
+
+/* Tema oscuro */
+[data-theme="dark"] .select-items div:hover {
+    background-color: rgba(129, 199, 132, 0.15);
+}
+
+[data-theme="dark"] .same-as-selected {
+    background-color: rgba(129, 199, 132, 0.25);
 }
