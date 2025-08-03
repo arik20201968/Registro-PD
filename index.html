@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Pensamientos Disfuncionales</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --text-color: #333;
+            --bg-color: #f5f5f5;
+            --card-bg: #fff;
+            --border-color: #ddd;
+            --shadow-color: rgba(0,0,0,0.1);
+            --error-color: #f44336;
+            --success-color: #4CAF50;
+            --warning-color: #ff9800;
+            --progress-bg: #e0e0e0;
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #81C784;
+            --secondary-color: #64B5F6;
+            --text-color: #f5f5f5;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --border-color: #333;
+            --shadow-color: rgba(0,0,0,0.3);
+            --progress-bg: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-info {
+            flex: 1;
+        }
+        
+        .client-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .info-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-field label {
+            margin-top: 0;
+            flex-shrink: 0;
+            font-weight: bold;
+        }
+
+        .info-field input {
+            width: 100%;
+            margin-top: 0;
+            border: none;
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 0;
+            padding: 4px 6px;
+            background-color: transparent;
+            font-size: 1rem;
+        }
+
+        .info-field input:focus {
+            outline: none;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+            padding: 5px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background-color: rgba(0,0,0,0.1);
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: var(--progress-bg);
+            border-radius: 5px;
+            margin: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+        }
+
+        .section {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px var(--shadow-color);
+            border: 1px solid var(--border-color);
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        [data-theme="dark"] input[type="date"] {
+            color-scheme: dark;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button.secondary {
+            background: var(--secondary-color);
+        }
+
+        button.danger {
+            background: var(--error-color);
+        }
+
+        button i {
+            font-size: 1rem;
+        }
+
+        #intensityValue {
+            display: inline-block;
+            width: 40px;
+            text-align: center;
+            margin-left: 10px;
+        }
+
+        .entries-container {
+            margin-top: 40px;
+        }
+
+        .entry {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px var(--shadow-color);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .entry-date {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+
+        .entry-content {
+            margin-top: 15px;
+        }
+
+        .entry-section {
+            margin-bottom: 15px;
+        }
+
+        .entry-section h4 {
+            margin-bottom: 5px;
+            color: var(--secondary-color);
+        }
+
+        .entry-actions {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .entry-actions button {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            min-width: 40px;
+        }
+
+        .pagination button.active {
+            background: var(--secondary-color);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            padding: 15px 25px;
+            border-radius: 4px;
+            box-shadow: 0 3px 10px var(--shadow-color);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--error-color);
+        }
+
+        .toast.warning {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 900px;
+            height: 80%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .no-entries {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .entry-actions {
+                position: static;
+                justify-content: flex-end;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="header">
+        <div class="header-info">
+            <h1>Registro de Pensamientos Disfuncionales</h1>
+            
+            <div class="client-info">
+                <div class="info-field">
+                    <label for="patientNameInput">Nombre del consultante:</label>
+                    <input type="text" id="patientNameInput" placeholder="Escriba el nombre del consultante">
+                </div>
+                <div class="info-field">
+                    <label for="psychologistNameInput">Psicólogo:</label>
+                    <input type="text" id="psychologistNameInput" placeholder="Escriba el nombre del psicólogo">
+                </div>
+                <div class="info-field">
+                    <label for="locationInput">Lugar:</label>
+                    <input type="text" id="locationInput" placeholder="Escriba el lugar">
+                </div>
+            </div>
+        </div>
+        <button class="theme-toggle" id="themeToggle">
+            <i class="fas fa-moon"></i>
+        </button>
+    </div>
+
+    <div class="section">
+        <h2>1. Situación</h2>
+        
+        <label for="entryDate">Fecha:</label>
+        <input type="date" id="entryDate">
+        
+        <label>¿Dónde estaba?</label>
+        <input type="text" id="where" placeholder="Ej: En casa, en el trabajo...">
+        
+        <label>¿Qué estaba haciendo?</label>
+        <input type="text" id="doing" placeholder="Ej: Discutiendo con mi pareja, trabajando en un proyecto...">
+        
+        <label>¿Qué pasó? (Hechos objetivos)</label>
+        <textarea id="what_happened" rows="3" placeholder="Describa los hechos concretos sin interpretaciones"></textarea>
+    </div>
+    
+    <div class="section">
+        <h2>2. Pensamiento(s) Automático(s)</h2>
+        <label>¿Qué pasó exactamente por mi mente? (Escribe las palabras literales)</label>
+        <textarea id="automatic_thoughts" rows="4" placeholder="Escriba los pensamientos exactos que tuvo, como si los escuchara de nuevo"></textarea>
+        
+        <label>Distorsión cognitiva (si la identifica)</label>
+        <select id="cognitive_distortion">
+            <option value="">Seleccione una distorsión cognitiva...</option>
+            <option value="generalizacion">Generalización excesiva</option>
+            <option value="filtro_mental">Filtro mental (visión de túnel)</option>
+            <option value="polarizacion">Pensamiento polarizado (blanco o negro)</option>
+            <option value="deberias">Pensamiento "debería"</option>
+            <option value="personalizacion">Personalización</option>
+            <option value="catastrofismo">Catastrofismo</option>
+            <option value="razonamiento_emocional">Razonamiento emocional</option>
+            <option value="etiquetado">Etiquetado</option>
+            <option value="culpabilidad">Culpabilidad</option>
+            <option value="falacia_justicia">Falacia de justicia</option>
+            <option value="falacia_cambio">Falacia de cambio</option>
+            <option value="siempre_tener_razon">Siempre tener la razón</option>
+            <option value="falacia_recompensa">Falacia de recompensa divina</option>
+        </select>
+    </div>
+    
+    <div class="section">
+        <h2>3. Emoción(es)</h2>
+        <label>¿Qué sentí? (Selecciona la emoción principal)</label>
+        <select id="emotion">
+            <option value="">Selecciona...</option>
+            <option value="tristeza">Tristeza</option>
+            <option value="ira">Ira</option>
+            <option value="ansiedad">Ansiedad</option>
+            <option value="culpa">Culpa</option>
+            <option value="vergüenza">Vergüenza</option>
+            <option value="frustración">Frustración</option>
+            <option value="miedo">Miedo</option>
+            <option value="soledad">Soledad</option>
+            <option value="desesperanza">Desesperanza</option>
+            <option value="inseguridad">Inseguridad</option>
+            <option value="otra">Otra</option>
+        </select>
+        
+        <label>Intensidad (0-100)</label>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <input type="range" id="intensity" min="0" max="100" value="50" style="flex: 1;">
+            <span id="intensityValue">50</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>4. Respuesta Racional</h2>
+        <label>¿Qué evidencia tengo a favor de este pensamiento?</label>
+        <textarea id="evidence_for" rows="3" placeholder="Hechos objetivos que apoyan el pensamiento"></textarea>
+        
+        <label>¿Qué evidencia tengo en contra de este pensamiento?</label>
+        <textarea id="evidence_against" rows="3" placeholder="Hechos objetivos que contradicen el pensamiento"></textarea>
+        
+        <label>¿Qué le diría a un amigo en esta situación?</label>
+        <textarea id="friend_advice" rows="3" placeholder="Piensa qué consejo darías a alguien que quieres"></textarea>
+        
+        <label>Pensamiento alternativo más equilibrado</label>
+        <textarea id="alternative_thought" rows="3" placeholder="Un pensamiento más realista y equilibrado"></textarea>
+    </div>
+
+    <div class="section">
+        <h2>5. Resultado</h2>
+        <label>¿Cómo me siento ahora después de este análisis? (Reevaluación emocional)</label>
+        <select id="reevaluated_emotion">
+            <option value="">Selecciona...</option>
+            <option value="tristeza">Tristeza</option>
+            <option value="ira">Ira</option>
+            <option value="ansiedad">Ansiedad</option>
+            <option value="culpa">Culpa</option>
+            <option value="vergüenza">Vergüenza</option>
+            <option value="frustración">Frustración</option>
+            <option value="miedo">Miedo</option>
+            <option value="soledad">Soledad</option>
+            <option value="desesperanza">Desesperanza</option>
+            <option value="inseguridad">Inseguridad</option>
+            <option value="alivio">Alivio</option>
+            <option value="tranquilidad">Tranquilidad</option>
+            <option value="otra">Otra</option>
+        </select>
+        
+        <label>Nueva intensidad (0-100)</label>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <input type="range" id="reevaluated_intensity" min="0" max="100" value="50" style="flex: 1;">
+            <span id="reevaluatedIntensityValue">50</span>
+        </div>
+        
+        <label>¿Qué puedo hacer diferente la próxima vez?</label>
+        <textarea id="action_plan" rows="3" placeholder="Estrategias o acciones para manejar situaciones similares en el futuro"></textarea>
+    </div>
+
+    <div class="button-group">
+        <button onclick="saveEntry()">
+            <i class="fas fa-save"></i> Guardar Registro
+        </button>
+        <button class="secondary" onclick="previewPDF()">
+            <i class="fas fa-file-pdf"></i> Previsualizar PDF
+        </button>
+        <button class="secondary" onclick="downloadPDF()">
+            <i class="fas fa-download"></i> Descargar PDF
+        </button>
+        <button class="danger" onclick="confirmClearData()">
+            <i class="fas fa-trash"></i> Borrar Datos
+        </button>
+    </div>
+    
+    <div class="entries-container">
+        <h2>Mis Registros Anteriores</h2>
+        <div id="entries"></div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div class="modal" id="pdfModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Vista Previa del PDF</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <iframe id="pdfPreview" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="confirmModal">
+        <div class="modal-content" style="max-width: 500px; height: auto;">
+            <div class="modal-header">
+                <h3>Confirmar acción</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">¿Estás seguro de que quieres borrar todos tus registros? Esta acción no se puede deshacer.</p>
+                <div class="button-group" style="margin-top: 20px;">
+                    <button class="danger" onclick="clearData()">
+                        <i class="fas fa-trash"></i> Confirmar
+                    </button>
+                    <button class="secondary" onclick="closeModal()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="confirmDeleteModal">
+        <div class="modal-content" style="max-width: 500px; height: auto;">
+            <div class="modal-header">
+                <h3>Confirmar eliminación</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que quieres eliminar este registro? Esta acción no se puede deshacer.</p>
+                <div class="button-group" style="margin-top: 20px;">
+                    <button class="danger" id="confirmDeleteButton">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                    <button class="secondary" onclick="closeModal()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        const { jsPDF } = window.jspdf;
+        let entries = [];
+        let currentPage = 1;
+        const entriesPerPage = 5;
+        let entryToDelete = null;
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+            
+            document.getElementById('intensity').oninput = function() {
+                document.getElementById('intensityValue').textContent = this.value;
+            };
+            
+            document.getElementById('reevaluated_intensity').oninput = function() {
+                document.getElementById('reevaluatedIntensityValue').textContent = this.value;
+            };
+            
+            loadThemePreference();
+            loadEntries();
+            setupProgressBar();
+            loadNames();
+            
+            // Configurar el botón de confirmación de eliminación
+            document.getElementById('confirmDeleteButton').addEventListener('click', function() {
+                if (entryToDelete !== null) {
+                    deleteEntry(entryToDelete);
+                    entryToDelete = null;
+                    closeModal();
+                }
+            });
+        });
+        
+        // Configurar barra de progreso
+        function setupProgressBar() {
+            const formSections = document.querySelectorAll('.section');
+            const inputs = document.querySelectorAll('.section input, .section textarea, .section select');
+            const progressBar = document.getElementById('progressBar');
+            
+            function updateProgress() {
+                let filledCount = 0;
+                inputs.forEach(input => {
+                    if (input.type === 'date' && input.value) {
+                         filledCount++;
+                    } else if (input.type !== 'date' && input.value.trim() !== '') {
+                        filledCount++;
+                    }
+                });
+                
+                const progress = (filledCount / inputs.length) * 100;
+                progressBar.style.width = `${progress}%`;
+            }
+            
+            inputs.forEach(input => {
+                input.addEventListener('input', updateProgress);
+                input.addEventListener('change', updateProgress);
+            });
+            
+            updateProgress();
+        }
+        
+        // Tema claro/oscuro
+        function loadThemePreference() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+        }
+        
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            
+            const themeToggle = document.getElementById('themeToggle');
+            if (theme === 'dark') {
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        }
+        
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setTheme(newTheme);
+        });
+        
+        // Cargar nombres
+        function loadNames() {
+            const patientInput = document.getElementById('patientNameInput');
+            const psychologistInput = document.getElementById('psychologistNameInput');
+            const locationInput = document.getElementById('locationInput');
+
+            // Cargar valores desde localStorage
+            patientInput.value = localStorage.getItem('patientName') || '';
+            psychologistInput.value = localStorage.getItem('psychologistName') || '';
+            locationInput.value = localStorage.getItem('location') || '';
+
+            // Guardar valores en localStorage al cambiar el contenido
+            patientInput.addEventListener('change', () => localStorage.setItem('patientName', patientInput.value));
+            psychologistInput.addEventListener('change', () => localStorage.setItem('psychologistName', psychologistInput.value));
+            locationInput.addEventListener('change', () => localStorage.setItem('location', locationInput.value));
+        }
+        
+        // Guardar registro
+        function saveEntry() {
+            const entry = {
+                id: Date.now(),
+                date: document.getElementById('entryDate').value,
+                where: document.getElementById('where').value,
+                doing: document.getElementById('doing').value,
+                what_happened: document.getElementById('what_happened').value,
+                automatic_thoughts: document.getElementById('automatic_thoughts').value,
+                cognitive_distortion: document.getElementById('cognitive_distortion').value,
+                emotion: document.getElementById('emotion').value,
+                intensity: document.getElementById('intensity').value,
+                evidence_for: document.getElementById('evidence_for').value,
+                evidence_against: document.getElementById('evidence_against').value,
+                friend_advice: document.getElementById('friend_advice').value,
+                alternative_thought: document.getElementById('alternative_thought').value,
+                reevaluated_emotion: document.getElementById('reevaluated_emotion').value,
+                reevaluated_intensity: document.getElementById('reevaluated_intensity').value,
+                action_plan: document.getElementById('action_plan').value
+            };
+            
+            const savedEntries = JSON.parse(localStorage.getItem('thoughtRecords')) || [];
+            savedEntries.push(entry);
+            
+            localStorage.setItem('thoughtRecords', JSON.stringify(savedEntries));
+            
+            showToast('Registro guardado correctamente', 'success');
+            
+            // Limpiar solo los campos de las secciones
+            document.querySelectorAll('.section input, .section textarea, .section select').forEach(el => {
+                el.value = '';
+            });
+
+            document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+            
+            document.getElementById('intensity').value = 50;
+            document.getElementById('intensityValue').textContent = '50';
+            document.getElementById('reevaluated_intensity').value = 50;
+            document.getElementById('reevaluatedIntensityValue').textContent = '50';
+            
+            loadEntries();
+            setupProgressBar();
+        }
+        
+        // Cargar registros
+        function loadEntries() {
+            const savedEntries = JSON.parse(localStorage.getItem('thoughtRecords')) || [];
+            entries = savedEntries.sort((a, b) => new Date(b.date) - new Date(a.date));
+            renderEntries();
+            renderPagination();
+        }
+
+        function formatEntryDate(dateString) {
+            const date = new Date(dateString.includes('T') ? dateString : dateString + 'T00:00:00');
+            return date.toLocaleDateString('es-ES', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric'
+            });
+        }
+        
+        // Mostrar registros con botones de acción
+        function renderEntries() {
+            const entriesContainer = document.getElementById('entries');
+            entriesContainer.innerHTML = '';
+            
+            if (entries.length === 0) {
+                entriesContainer.innerHTML = '<div class="no-entries"><p>No hay registros guardados todavía.</p></div>';
+                return;
+            }
+            
+            const startIndex = (currentPage - 1) * entriesPerPage;
+            const endIndex = Math.min(startIndex + entriesPerPage, entries.length);
+            
+            for (let i = startIndex; i < endIndex; i++) {
+                const entry = entries[i];
+                
+                const entryElement = document.createElement('div');
+                entryElement.className = 'entry';
+                entryElement.innerHTML = `
+                    <div class="entry-header">
+                        <h3>Registro del día</h3>
+                        <span class="entry-date">${formatEntryDate(entry.date)}</span>
+                    </div>
+                    <div class="entry-actions">
+                        <button class="secondary" onclick="previewSinglePDF(${entry.id})" title="Previsualizar">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="secondary" onclick="downloadSinglePDF(${entry.id})" title="Descargar">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="danger" onclick="confirmDeleteEntry(${entry.id})" title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="entry-content">
+                        <div class="entry-section">
+                            <h4>Situación</h4>
+                            <p><strong>Dónde:</strong> ${entry.where || 'No especificado'}</p>
+                            <p><strong>Haciendo:</strong> ${entry.doing || 'No especificado'}</p>
+                            <p><strong>Qué pasó:</strong> ${entry.what_happened || 'No especificado'}</p>
+                        </div>
+                        <div class="entry-section"><h4>Pensamientos Automáticos</h4><p>${entry.automatic_thoughts || 'No especificado'}</p><p><strong>Distorsión cognitiva:</strong> ${getDistortionName(entry.cognitive_distortion)}</p></div>
+                        <div class="entry-section"><h4>Emociones</h4><p><strong>Emoción principal:</strong> ${getEmotionName(entry.emotion)}</p><p><strong>Intensidad:</strong> ${entry.intensity || '50'}/100</p></div>
+                        <div class="entry-section"><h4>Respuesta Racional</h4><p><strong>Evidencia a favor:</strong> ${entry.evidence_for || 'No especificado'}</p><p><strong>Evidencia en contra:</strong> ${entry.evidence_against || 'No especificado'}</p><p><strong>Consejo a un amigo:</strong> ${entry.friend_advice || 'No especificado'}</p><p><strong>Pensamiento alternativo:</strong> ${entry.alternative_thought || 'No especificado'}</p></div>
+                        <div class="entry-section"><h4>Resultado</h4><p><strong>Emoción reevaluada:</strong> ${getEmotionName(entry.reevaluated_emotion)}</p><p><strong>Nueva intensidad:</strong> ${entry.reevaluated_intensity || '50'}/100</p><p><strong>Plan de acción:</strong> ${entry.action_plan || 'No especificado'}</p></div>
+                    </div>
+                `;
+                entriesContainer.appendChild(entryElement);
+            }
+        }
+        
+        // Paginación
+        function renderPagination() {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            if (entries.length <= entriesPerPage) return;
+            const totalPages = Math.ceil(entries.length / entriesPerPage);
+            const prevButton = document.createElement('button');
+            prevButton.innerHTML = '<i class="fas fa-chevron-left"></i>';
+            prevButton.disabled = currentPage === 1;
+            prevButton.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderEntries(); renderPagination(); } });
+            pagination.appendChild(prevButton);
+            for (let i = 1; i <= totalPages; i++) {
+                const pageButton = document.createElement('button');
+                pageButton.textContent = i;
+                if (i === currentPage) pageButton.classList.add('active');
+                pageButton.addEventListener('click', () => { currentPage = i; renderEntries(); renderPagination(); });
+                pagination.appendChild(pageButton);
+            }
+            const nextButton = document.createElement('button');
+            nextButton.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            nextButton.disabled = currentPage === totalPages;
+            nextButton.addEventListener('click', () => { if (currentPage < totalPages) { currentPage++; renderEntries(); renderPagination(); } });
+            pagination.appendChild(nextButton);
+        }
+        
+        // Generar PDF
+        function generatePDF(preview = false, singleEntryId = null) {
+            showToast('Generando PDF...', 'warning');
+            
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(btn => {
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = `<span class="spinner"></span> ${originalHTML}`;
+                btn.disabled = true;
+            });
+            
+            setTimeout(() => {
+                try {
+                    const doc = new jsPDF();
+                    const patientName = document.getElementById('patientNameInput').value || 'No especificado';
+                    const psychologistName = document.getElementById('psychologistNameInput').value || 'No especificado';
+                    const location = document.getElementById('locationInput').value || 'No especificado';
+                    
+                    doc.setFont('helvetica');
+                    doc.setFontSize(10);
+                    doc.setTextColor(50, 50, 50);
+                    doc.text(`Nombre del consultante: ${patientName}`, 15, 15);
+                    doc.text(`Psicólogo: ${psychologistName}`, 15, 20);
+                    doc.text(`Lugar: ${location}`, 15, 25);
+                    doc.text(`Fecha de generación: ${new Date().toLocaleDateString('es-ES')}`, 15, 30);
+                    
+                    doc.setFontSize(18);
+                    doc.setTextColor(0, 100, 0);
+                    doc.text('Registro de Pensamientos Disfuncionales', 105, 40, { align: 'center' });
+                    
+                    doc.setDrawColor(0, 100, 0);
+                    doc.setLineWidth(0.5);
+                    doc.line(15, 45, 195, 45);
+                    
+                    let data = [];
+                    
+                    if (singleEntryId) {
+                        // Generar PDF para un solo registro
+                        const entry = entries.find(e => e.id === singleEntryId);
+                        if (entry) {
+                            addEntryToData(data, entry);
+                        }
+                    } else {
+                        // Generar PDF para todos los registros o el actual
+                        const currentEntry = { 
+                            date: document.getElementById('entryDate').value, 
+                            where: document.getElementById('where').value, 
+                            doing: document.getElementById('doing').value, 
+                            what_happened: document.getElementById('what_happened').value, 
+                            automatic_thoughts: document.getElementById('automatic_thoughts').value, 
+                            cognitive_distortion: document.getElementById('cognitive_distortion').value, 
+                            emotion: document.getElementById('emotion').value, 
+                            intensity: document.getElementById('intensity').value, 
+                            evidence_for: document.getElementById('evidence_for').value, 
+                            evidence_against: document.getElementById('evidence_against').value, 
+                            friend_advice: document.getElementById('friend_advice').value, 
+                            alternative_thought: document.getElementById('alternative_thought').value, 
+                            reevaluated_emotion: document.getElementById('reevaluated_emotion').value, 
+                            reevaluated_intensity: document.getElementById('reevaluated_intensity').value, 
+                            action_plan: document.getElementById('action_plan').value 
+                        };
+                        
+                        const hasFormData = Object.values(currentEntry).some(val => val && val.toString().trim() !== '');
+                        
+                        if (hasFormData && currentEntry.what_happened.trim() !== '') {
+                            data.push([{ content: 'Registro actual (sin guardar)', colSpan: 2, styles: { fontStyle: 'bold', fillColor: [220, 220, 220] } }]);
+                            addEntryToData(data, currentEntry);
+                        }
+                        
+                        const savedEntries = JSON.parse(localStorage.getItem('thoughtRecords')) || [];
+                        if (savedEntries.length > 0) {
+                            data.push([{ content: 'Registros anteriores', colSpan: 2, styles: { fontStyle: 'bold', fillColor: [220, 220, 220] } }]);
+                            savedEntries.forEach((entry, index) => addEntryToData(data, entry, index + 1));
+                        }
+                    }
+                    
+                    doc.autoTable({
+                        startY: 50, head: [], body: data, margin: { left: 15, right: 15 },
+                        styles: { fontSize: 10, cellPadding: 4, overflow: 'linebreak', valign: 'middle' },
+                        columnStyles: { 0: { fontStyle: 'bold', cellWidth: 50 }, 1: { cellWidth: 'auto' } },
+                        didDrawPage: data => { doc.setFontSize(8); doc.setTextColor(150); doc.text(`Página ${data.pageNumber}`, 105, 285, { align: 'center' }); }
+                    });
+                    
+                    buttons.forEach(btn => { btn.disabled = false; btn.innerHTML = btn.innerHTML.replace('<span class="spinner"></span> ', ''); });
+                    
+                    if (preview) {
+                        document.getElementById('pdfPreview').src = doc.output('datauristring');
+                        document.getElementById('pdfModal').classList.add('show');
+                    } else {
+                        const fileName = singleEntryId ? 
+                            `Registro_Pensamientos_${patientName}_${entries.find(e => e.id === singleEntryId).date}.pdf` :
+                            `Registro_Pensamientos_${patientName}_${new Date().toISOString().slice(0,10)}.pdf`;
+                        doc.save(fileName);
+                        showToast('PDF descargado correctamente', 'success');
+                    }
+                } catch (error) {
+                    console.error('Error al generar PDF:', error);
+                    showToast('Error al generar PDF', 'error');
+                    buttons.forEach(btn => { btn.disabled = false; btn.innerHTML = btn.innerHTML.replace('<span class="spinner"></span> ', ''); });
+                }
+            }, 100);
+        }
+        
+        function addEntryToData(data, entry, index = null) {
+            data.push(['Fecha del suceso', formatEntryDate(entry.date)]);
+            if (index !== null) data.push(['Registro #', index]);
+            data.push([{ content: '1. Situación', colSpan: 2, styles: { fontStyle: 'bold' } }]);
+            data.push(['Dónde', entry.where || 'No especificado']);
+            data.push(['Haciendo', entry.doing || 'No especificado']);
+            data.push(['Qué pasó', entry.what_happened || 'No especificado']);
+            data.push([{ content: '2. Pensamientos', colSpan: 2, styles: { fontStyle: 'bold' } }]);
+            data.push(['Pensamientos automáticos', entry.automatic_thoughts || 'No especificado']);
+            data.push(['Distorsión cognitiva', getDistortionName(entry.cognitive_distortion)]);
+            data.push([{ content: '3. Emociones', colSpan: 2, styles: { fontStyle: 'bold' } }]);
+            data.push(['Emoción principal', getEmotionName(entry.emotion)]);
+            data.push(['Intensidad', entry.intensity ? `${entry.intensity}/100` : 'No especificado']);
+            data.push([{ content: '4. Respuesta Racional', colSpan: 2, styles: { fontStyle: 'bold' } }]);
+            data.push(['Evidencia a favor', entry.evidence_for || 'No especificado']);
+            data.push(['Evidencia en contra', entry.evidence_against || 'No especificado']);
+            data.push(['Consejo a un amigo', entry.friend_advice || 'No especificado']);
+            data.push(['Pensamiento alternativo', entry.alternative_thought || 'No especificado']);
+            data.push([{ content: '5. Resultado', colSpan: 2, styles: { fontStyle: 'bold' } }]);
+            data.push(['Emoción reevaluada', getEmotionName(entry.reevaluated_emotion)]);
+            data.push(['Nueva intensidad', entry.reevaluated_intensity ? `${entry.reevaluated_intensity}/100` : 'No especificado']);
+            data.push(['Plan de acción', entry.action_plan || 'No especificado']);
+            data.push([{ content: '', colSpan: 2, styles: { cellPadding: 8 } }]);
+        }
+        
+        // Funciones para manejar PDFs individuales
+        function previewSinglePDF(entryId) {
+            generatePDF(true, entryId);
+        }
+        
+        function downloadSinglePDF(entryId) {
+            generatePDF(false, entryId);
+        }
+        
+        function previewPDF() { generatePDF(true); }
+        function downloadPDF() { generatePDF(false); }
+        
+        // Funciones para eliminar registros
+        function confirmDeleteEntry(entryId) {
+            entryToDelete = entryId;
+            document.getElementById('confirmDeleteModal').classList.add('show');
+        }
+        
+        function deleteEntry(entryId) {
+            const savedEntries = JSON.parse(localStorage.getItem('thoughtRecords')) || [];
+            const updatedEntries = savedEntries.filter(entry => entry.id !== entryId);
+            
+            localStorage.setItem('thoughtRecords', JSON.stringify(updatedEntries));
+            showToast('Registro eliminado correctamente', 'success');
+            loadEntries();
+        }
+        
+        function closeModal() {
+            document.getElementById('pdfModal').classList.remove('show');
+            document.getElementById('confirmModal').classList.remove('show');
+            document.getElementById('confirmDeleteModal').classList.remove('show');
+        }
+        
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+        
+        function confirmClearData() { 
+            document.getElementById('confirmModal').classList.add('show'); 
+        }
+        
+        function clearData() {
+            // Limpiar todos los datos incluyendo nombres y lugar
+            localStorage.removeItem('thoughtRecords');
+            localStorage.removeItem('patientName');
+            localStorage.removeItem('psychologistName');
+            localStorage.removeItem('location');
+            
+            // Limpiar los campos del formulario
+            document.getElementById('patientNameInput').value = '';
+            document.getElementById('psychologistNameInput').value = '';
+            document.getElementById('locationInput').value = '';
+            
+            showToast('Todos los registros y datos han sido borrados', 'success');
+            closeModal();
+            loadEntries();
+        }
+        
+        function getEmotionName(value) { 
+            if (!value) return 'No especificado'; 
+            const emotions = { 
+                'tristeza': 'Tristeza', 
+                'ira': 'Ira', 
+                'ansiedad': 'Ansiedad', 
+                'culpa': 'Culpa', 
+                'vergüenza': 'Vergüenza', 
+                'frustración': 'Frustración', 
+                'miedo': 'Miedo', 
+                'soledad': 'Soledad', 
+                'desesperanza': 'Desesperanza', 
+                'inseguridad': 'Inseguridad', 
+                'alivio': 'Alivio', 
+                'tranquilidad': 'Tranquilidad', 
+                'otra': 'Otra' 
+            }; 
+            return emotions[value] || value; 
+        }
+        
+        function getDistortionName(value) { 
+            if (!value) return 'No especificado'; 
+            const distortions = { 
+                'generalizacion': 'Generalización excesiva', 
+                'filtro_mental': 'Filtro mental (visión de túnel)', 
+                'polarizacion': 'Pensamiento polarizado (blanco o negro)', 
+                'deberias': 'Pensamiento "debería"', 
+                'personalizacion': 'Personalización', 
+                'catastrofismo': 'Catastrofismo', 
+                'razonamiento_emocional': 'Razonamiento emocional', 
+                'etiquetado': 'Etiquetado', 
+                'culpabilidad': 'Culpabilidad', 
+                'falacia_justicia': 'Falacia de justicia', 
+                'falacia_cambio': 'Falacia de cambio', 
+                'siempre_tener_razon': 'Siempre tener la razón', 
+                'falacia_recompensa': 'Falacia de recompensa divina' 
+            }; 
+            return distortions[value] || value; 
+        }
+    </script>
+</body>
+</html>
