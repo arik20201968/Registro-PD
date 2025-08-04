@@ -215,19 +215,21 @@ function renderEntries() {
         entryElement.className = 'entry';
         entryElement.innerHTML = `
             <div class="entry-header">
-                <h3>Registro del día</h3>
-                <span class="entry-date">${formatEntryDate(entry.date)}</span>
-            </div>
-            <div class="entry-actions">
-                <button class="secondary" onclick="previewSinglePDF(${entry.id})" title="Previsualizar">
-                    <i class="fas fa-eye"></i>
-                </button>
-                <button class="secondary" onclick="downloadSinglePDF(${entry.id})" title="Descargar">
-                    <i class="fas fa-download"></i>
-                </button>
-                <button class="danger" onclick="confirmDeleteEntry(${entry.id})" title="Eliminar">
-                    <i class="fas fa-trash"></i>
-                </button>
+                <div class="entry-header-top">
+                    <h3>Registro del día</h3>
+                    <span class="entry-date">${formatEntryDate(entry.date)}</span>
+                </div>
+                <div class="entry-actions">
+                    <button class="secondary" onclick="previewSinglePDF(${entry.id})" title="Previsualizar">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="secondary" onclick="downloadSinglePDF(${entry.id})" title="Descargar">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <button class="danger" onclick="confirmDeleteEntry(${entry.id})" title="Eliminar">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
             </div>
             <div class="entry-content">
                 <div class="entry-section">
@@ -526,13 +528,7 @@ function getCurrentFormData() {
     };
 }
 
-function previewPDF() {
-    generatePDF(null, true);
-}
 
-function downloadPDF() {
-    generatePDF(null, false);
-}
 
 function previewSinglePDF(entryId) {
     const entry = entries.find(e => e.id === entryId);
@@ -580,12 +576,24 @@ function confirmClearData() {
 }
 
 function clearData() {
+    // Borrar registros de pensamientos
     localStorage.removeItem('thoughtRecords');
     entries = [];
     currentPage = 1;
+
+    // Borrar datos personales
+    localStorage.removeItem('patientName');
+    localStorage.removeItem('psychologistName');
+    localStorage.removeItem('location');
+
+    // Limpiar campos en la interfaz
+    document.getElementById('patientNameInput').value = '';
+    document.getElementById('psychologistNameInput').value = '';
+    document.getElementById('locationInput').value = '';
+
     renderEntries();
     renderPagination();
-    showToast('Todos los registros han sido eliminados', 'success');
+    showToast('Todos los datos han sido eliminados', 'success');
     closeModal();
 }
 

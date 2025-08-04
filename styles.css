@@ -227,11 +227,17 @@ button i {
 
 .entry-header {
     display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.entry-header-top {
+    display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border-color);
 }
 
 .entry-date {
@@ -254,11 +260,10 @@ button i {
 }
 
 .entry-actions {
-    position: absolute;
-    top: 15px;
-    right: 15px;
     display: flex;
     gap: 8px;
+    justify-content: flex-end;
+    margin-top: 10px;
 }
 
 .entry-actions button {
@@ -479,9 +484,8 @@ iframe {
     }
     
     .entry-actions {
-        position: static;
         justify-content: flex-end;
-        margin-bottom: 15px;
+        margin-top: 5px;
         gap: 10px;
     }
     
